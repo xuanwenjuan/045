@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia';
 import { ref, onMounted, onUnmounted } from 'vue';
-import { getTrainingStatus, getCurrentModel, getCenterStatuses, getAccuracyHistory } from '@/api/dashboard';
+import { getCurrentModel, getCenterStatuses, getAccuracyHistory } from '@/api/dashboard';
+import { getTrainingStatus as apiGetTrainingStatus, startTraining as apiStartTraining, stopTraining as apiStopTraining } from '@/api/training';
 import type { GlobalModel, CenterStatus, TrainingConfig } from '@/types';
-import { startTraining as apiStartTraining, stopTraining as apiStopTraining } from '@/api/training';
 
 export const useTrainingStore = defineStore('training', () => {
   const isRunning = ref(false);
@@ -18,7 +18,7 @@ export const useTrainingStore = defineStore('training', () => {
   const fetchStatus = async () => {
     try {
       const [statusData, modelData, centersData, historyData] = await Promise.all([
-        getTrainingStatus(),
+        apiGetTrainingStatus(),
         getCurrentModel(),
         getCenterStatuses(),
         getAccuracyHistory(),

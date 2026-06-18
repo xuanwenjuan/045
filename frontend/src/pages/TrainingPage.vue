@@ -45,7 +45,7 @@
         </div>
       </div>
       <div class="status-item">
-        <div class="status-icon green"><Target /></div>
+        <div class="status-icon green"><Aim /></div>
         <div>
           <div class="status-label">最新准确率</div>
           <div class="status-value highlight">{{ (trainingStore.currentModel?.accuracy || 0) * 100 }}%</div>
@@ -263,7 +263,7 @@ import {
   VideoPlay,
   VideoPause,
   Cpu,
-  Target,
+  Aim,
   Clock,
   OfficeBuilding,
   List,

@@ -181,7 +181,7 @@ import {
   InfoFilled,
   WarningFilled,
   CircleCloseFilled,
-  BugFilled,
+  Monitor,
 } from '@element-plus/icons-vue';
 import { searchLogs, getLogStats, type LogQueryParams } from '@/api/logs';
 import type { LogEntry } from '@/types';
@@ -212,7 +212,7 @@ const levelIcon = (level: string) => {
     info: InfoFilled,
     warning: WarningFilled,
     error: CircleCloseFilled,
-    debug: BugFilled,
+    debug: Monitor,
   };
   return map[level] || InfoFilled;
 };

@@ -154,7 +154,7 @@
     <div class="section-card history-section">
       <div class="card-header">
         <div class="card-title">
-          <el-icon :size="18"><Time /></el-icon>
+          <el-icon :size="18"><Timer /></el-icon>
           <span>诊断历史</span>
         </div>
       </div>
@@ -207,7 +207,7 @@ import {
   Document,
   Delete,
   Picture,
-  Time,
+  Timer,
   RefreshRight,
   SuccessFilled,
   WarningFilled,

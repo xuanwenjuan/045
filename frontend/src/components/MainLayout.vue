@@ -35,6 +35,10 @@
             <el-icon><Cpu /></el-icon>
             <span>训练监控</span>
           </el-menu-item>
+          <el-menu-item index="/analytics">
+            <el-icon><TrendCharts /></el-icon>
+            <span>质量分析</span>
+          </el-menu-item>
           <el-menu-item index="/models">
             <el-icon><Collection /></el-icon>
             <span>模型管理</span>
@@ -136,6 +140,7 @@ import {
   DataAnalysis,
   Upload,
   Cpu,
+  TrendCharts,
   Collection,
   OfficeBuilding,
   Document,
@@ -161,6 +166,7 @@ const breadcrumbs = computed(() => {
     '/': '仪表盘',
     '/upload': '影像上传',
     '/training': '训练监控',
+    '/analytics': '质量分析',
     '/models': '模型管理',
     '/centers': '中心管理',
     '/logs': '日志检索',

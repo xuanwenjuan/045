@@ -7,6 +7,7 @@ import logging
 
 from app.config import settings
 from app.fl.encryption import encryption_manager
+from app.fl.gradient_quality import gradient_quality_assessor
 
 logger = logging.getLogger(__name__)
 
@@ -19,10 +20,12 @@ def create_resnet18_model(num_classes: int = 2) -> nn.Module:
 
 
 class FedAvgAggregator:
-    def __init__(self, num_classes: int = 2):
+    def __init__(self, num_classes: int = 2, enable_quality_assessment: bool = True):
         self.num_classes = num_classes
         self.global_model = create_resnet18_model(num_classes)
         self.current_round = 0
+        self.enable_quality_assessment = enable_quality_assessment
+        self.last_assessment: Optional[Dict] = None
 
     def initialize_model(self) -> Dict[str, np.ndarray]:
         state_dict = self.global_model.state_dict()
@@ -39,9 +42,25 @@ class FedAvgAggregator:
     def aggregate(
         self,
         client_gradients: List[Tuple[str, Dict[str, np.ndarray], int]],
-    ) -> Tuple[Dict[str, np.ndarray], Dict[str, float]]:
+        enable_quality_check: bool = True,
+    ) -> Tuple[Dict[str, np.ndarray], Dict[str, float], Optional[Dict]]:
         if not client_gradients:
             raise ValueError("No client gradients provided for aggregation")
+
+        assessment_result = None
+
+        if self.enable_quality_assessment and enable_quality_check and len(client_gradients) > 1:
+            client_gradients, assessment_result = gradient_quality_assessor.assess_gradients(
+                client_gradients
+            )
+            self.last_assessment = assessment_result
+
+            if not client_gradients:
+                raise ValueError("All client gradients were rejected by quality assessment")
+
+            logger.info(
+                f"Quality assessment: {assessment_result['accepted_clients']}/{assessment_result['total_clients']} accepted"
+            )
 
         total_samples = sum(samples for _, _, samples in client_gradients)
 
@@ -73,7 +92,7 @@ class FedAvgAggregator:
         self._apply_gradients(aggregated_grads)
         self.current_round += 1
 
-        return aggregated_grads, weights
+        return aggregated_grads, weights, assessment_result
 
     def _apply_gradients(self, gradients: Dict[str, np.ndarray]):
         current_state = self.get_global_model_state()
@@ -116,6 +135,9 @@ class FedAvgAggregator:
     def decrypt_and_set_model(self, encrypted_data: bytes):
         state_dict = encryption_manager.decrypt_model_state(encrypted_data)
         self.global_model.load_state_dict(state_dict)
+
+    def get_last_assessment(self) -> Optional[Dict]:
+        return self.last_assessment
 
 
 fedavg_aggregator = FedAvgAggregator(num_classes=2)

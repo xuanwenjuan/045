@@ -7,9 +7,10 @@ import TrainingPage from '@/pages/TrainingPage.vue';
 import ModelsPage from '@/pages/ModelsPage.vue';
 import CentersPage from '@/pages/CentersPage.vue';
 import LogsPage from '@/pages/LogsPage.vue';
+import AnalyticsPage from '@/pages/AnalyticsPage.vue';
 import { isAuthenticated } from '@/api/auth';
 
-const routes = [
+const routes: any[] = [
   {
     path: '/login',
     name: 'login',
@@ -35,6 +36,11 @@ const routes = [
         path: 'training',
         name: 'training',
         component: TrainingPage,
+      },
+      {
+        path: 'analytics',
+        name: 'analytics',
+        component: AnalyticsPage,
       },
       {
         path: 'models',
